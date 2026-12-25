@@ -5,6 +5,7 @@ const bars = $$('.bars i'), shots = $$('.shot');
 const watch = new Map();
 $$('.shot video').forEach(v => watch.set(v, { start() { play(v); }, stop() { halt(v); } }));
 watch.set($('.hi'), { start() { $('.kid').classList.add('in'); }, stop() { $('.kid').classList.remove('in'); } });
+$$('.work li').forEach(li => watch.set(li, { start() { li.classList.add('in'); }, stop() { if (li.getBoundingClientRect().top > 0) li.classList.remove('in'); } }));
 const io = new IntersectionObserver(es => es.forEach(e => watch.get(e.target)[e.isIntersecting ? 'start' : 'stop']()));
 watch.forEach((_, el) => io.observe(el));
 
@@ -46,14 +47,20 @@ function layout(force) {
   W = w; H = h; measure();
   // sticky panels report a moved offsetTop while stuck, so work theirs out from the section
   const p0 = topOf(projects) + parseFloat(getComputedStyle(projects).paddingTop), stepY = H + parseFloat(getComputedStyle(panels[1].el).marginTop);
-  L = { panels: panels.map((_, i) => p0 + i * stepY), hero: hero.offsetHeight - H, exp: topOf(exp), expLen: exp.offsetHeight - H, fl: topOf(flicks), hi: topOf(hi) };
-  L.go = { top: 0, projects: L.panels[0], experience: L.exp + L.expLen, flicks: L.fl + H * .4, contact: document.documentElement.scrollHeight - H, ...Object.fromEntries(CLIPS.map((c, i) => [c.id, L.panels[i]])) };
-  L.from = { top: 0, projects: L.hero * .8, experience: L.exp - H * .4, flicks: L.fl - H * .4, contact: L.hi - H * .5 };
-  L.stops = [0, ...L.panels, L.exp, L.fl, L.hi, document.documentElement.scrollHeight - H];
+  L = { panels: panels.map((_, i) => p0 + i * stepY), hero: hero.offsetHeight - H, exp: topOf(exp), expLen: exp.offsetHeight - H, work: topOf($('.work')), me: topOf(me), meLen: me.offsetHeight - H, fl: topOf(flicks), hi: topOf(hi) };
+  L.go = { top: 0, projects: L.panels[0], experience: L.exp + L.expLen, about: L.me + L.meLen * .8, flicks: L.fl + H * .4, contact: document.documentElement.scrollHeight - H, ...Object.fromEntries(CLIPS.map((c, i) => [c.id, L.panels[i]])) };
+  L.from = { top: 0, projects: L.hero * .8, experience: L.exp - H * .4, about: L.me - H * .4, flicks: L.fl - H * .4, contact: L.hi - H * .5 };
+  L.stops = [0, ...L.panels, L.exp, L.work, L.me, L.fl, L.hi, document.documentElement.scrollHeight - H];
   panels.forEach(p => p.box());
   if (old) { scrollTo({ top: L.stops[n] + along * ((L.stops[n + 1] ?? L.stops[n]) - L.stops[n]), behavior: 'instant' }); y = scrollY; } // rotating keeps your place
   render(y);
 }
+const me = $('.me'), words = [];
+$$('.me p').forEach(p => [...p.childNodes].forEach(n => { // one span per word, so the words can light up in turn
+  const hold = n.nodeType === 3 ? document.createDocumentFragment() : n, text = n.textContent; if (hold === n) n.textContent = '';
+  text.split(/(\s+)/).forEach(w => { if (!w.trim()) return hold.append(w); const s = document.createElement('span'); s.textContent = w; words.push(s); hold.append(s); });
+  if (hold !== n) n.replaceWith(hold);
+}));
 const near = [];
 function render(y) {
   for (let i = near.length; i--;) if (y > near[i][0]()) { near[i][1](); near.splice(i, 1); }
@@ -81,6 +88,10 @@ function render(y) {
   bars.forEach((b, i) => { const t = soft(part(x, .12 + i * .035, .42 + i * .035)); b.style.transform = `translateX(${(i % 2 ? 1 : -1) * (1 - t) * 101}%)`; });
   const m = soft(part(x, .58, .8)); ibm.style.cssText = `opacity:${part(x, .58, .68)};transform:translateY(${(1 - m) * 22}vh) scale(${mix(.8, 1, m)})`;
   about.style.opacity = part(x, .8, .88);
+
+  // about: words light up as you read
+  const lit = still ? words.length : part(y, L.me - H * .45, L.me + L.meLen * .7) * words.length;
+  words.forEach((s, i) => s.classList.toggle('lit', i < lit));
 
   // flicks: the wall of photos arrives on its own clock and covers the word
   const wall = flicks.classList.contains('in'), want = y > L.fl + H * (wall ? -.3 : .1);

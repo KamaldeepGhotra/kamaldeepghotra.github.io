@@ -63,12 +63,19 @@ video,.name{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .clip video{border-radius:inherit;opacity:0}
 .clip.whole{box-shadow:0 0 0 1px rgb(255 255 255/.16),0 40px 110px rgb(0 0 0/.5)}
 .clip.whole video{opacity:1}
-.wide .clip{width:min(74vw,112vh);left:50%;top:max(15vh,126px);margin-left:calc(min(74vw,112vh)/-2)}
+.wide .clip{--cw:min(66vw,92vh);width:var(--cw);left:50%;top:max(14vh,126px);margin-left:calc(var(--cw)/-2)}
 .tall .clip{height:min(80vh,100vh - 148px);top:max(13vh,126px);border-radius:44px}
 .cheffy .clip{right:13vw}
 .samajh .clip{left:13vw}
 .title{position:absolute;z-index:3;font-size:min(13vw,24vh);white-space:nowrap;overflow:hidden;padding:0 .1em .06em .04em;pointer-events:none}
-.wide .title{left:0;right:0;bottom:2vh;text-align:center}
+.wide .title{left:0;right:0;bottom:12vh;text-align:center;font-size:min(12vw,20vh)}
+.info{position:absolute;z-index:3;font-size:clamp(15px,min(1.35vw,2.5vh),34px);line-height:1.4;text-wrap:balance;opacity:0;transition:opacity .6s .35s;pointer-events:none}
+.info small{display:block;margin-top:.3em;font-size:.86em;opacity:.72}
+.on .info{opacity:1}
+.wide .info{left:18vw;right:18vw;bottom:4vh;text-align:center}
+.tall .info{top:calc(50% + min(8vw,14vh));max-width:min(36vw,28em)}
+.cheffy .info{left:calc(var(--edge) + .5vw)}
+.samajh .info{right:var(--edge);text-align:right}
 .cheffy .title{left:var(--edge);top:50%;translate:0 -50%}
 .samajh .title{right:var(--edge);top:50%;translate:0 -50%}
 .title span{display:inline-block;transform:translateY(118%);transition:transform .8s var(--ease);transition-delay:calc(var(--i)*28ms)}
@@ -83,6 +90,27 @@ video,.name{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @keyframes sweep{from{transform:translateX(-110%)}to{transform:translateX(300%)}}
 .big.ibm{position:absolute;left:0;right:0;top:46%;translate:0 -50%;text-align:center;font-size:min(31vw,52vh);line-height:.9}
 .about{position:absolute;left:0;right:0;bottom:calc(6vh + var(--bar));text-align:center;font-size:clamp(15px,min(1.5vw,2.6vh),36px);line-height:1.5;text-wrap:balance}
+
+/* what I did there: each row slides in like the bars did */
+.work{position:relative;list-style:none;padding:0;overflow:hidden;background:#1746d8}
+.work li{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;min-height:34vh;padding:5vh var(--edge);position:relative;overflow:hidden;--from:-101vw}
+.work li:nth-child(even){--from:101vw}
+.work li::before{content:"";position:absolute;inset:0;background:#0f37b8}
+.work li:nth-child(even)::before{background:#2a5cf0}
+.work li::before,.work li>*{transform:translateX(var(--from));transition:transform 1s var(--ease)}
+.work p{transition-delay:.1s!important}
+.work li.in::before,.work li.in>*{transform:none}
+.work h3{position:relative;font-size:min(9vw,17vh);font-weight:800;font-stretch:122%;letter-spacing:-.035em;line-height:1}
+.work p{position:relative;font-size:clamp(17px,min(1.7vw,3.2vh),40px);line-height:1.45;max-width:34em;text-wrap:pretty}
+
+/* about: words light up as you scroll */
+.me{height:210vh}
+.me .pin{display:grid;place-items:center;padding:0 var(--edge);background:radial-gradient(80% 90% at 80% 100%,#3b1a78,#0a0618 75%)}
+.me p{max-width:23em;font-size:min(4vw,6.6vh);font-weight:700;font-stretch:110%;letter-spacing:-.02em;line-height:1.22;text-wrap:pretty}
+.me span{opacity:.16;transition:opacity .35s}
+.me .lit{opacity:1}
+.me b{font-weight:inherit;color:#ffb199}
+.me b:nth-of-type(even){color:#c3a2ff}
 
 /* flicks: a full-screen wall; every photo arrives its own way */
 .flicks{height:170vh}
@@ -132,7 +160,9 @@ video,.name{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .nav a,.sub a{min-height:34px;padding:0 10px;font-size:13px}
   .nav:not(.more) .sub{position:absolute;top:100%;margin-top:6px}
   .down{display:none}
-  .wide .clip{top:54px}.tall .clip{top:54px;height:calc(100vh - 68px)}
+  .wide .clip{top:54px;--cw:min(66vw,88vh)}.wide .title{bottom:19vh}.info{font-size:13px}.wide .info{bottom:3vh;left:70px;right:70px}
+  .work li{min-height:44vh}
+ .tall .clip{top:54px;height:calc(100vh - 68px)}
   .contact li a{font-size:15px}.kid{width:44vh;right:4vw}
   .pause{right:calc(10px + env(safe-area-inset-right));bottom:10px}
   .flicks .pin{gap:6px;padding:6px}.shot{border-radius:12px}
@@ -140,7 +170,6 @@ video,.name{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 }
 /* phones and tablets held upright */
 @media (max-aspect-ratio:1/1){
-  :root{--cw:min(92vw,70vh)}
   .nav{top:auto;bottom:calc(14px + env(safe-area-inset-bottom))}
   .main{order:2}.sub{transform:translateY(14px) scale(.92)}.sub::before{inset:auto 0 -10px}
   .nav a{padding:0 11px;min-height:44px;font-size:max(14px,1.9vw)}
@@ -149,9 +178,16 @@ video,.name{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .down{bottom:calc(96px + var(--bar))}
   .word,.wipe b{font-size:16.5vw}
   .title,.tall .title{font-size:min(17vw,10vh)}
-  .wide .clip{width:var(--cw);margin-left:calc(var(--cw)/-2);top:24vh;border-radius:12px}
-  .wide .title{bottom:auto;top:calc(24vh + var(--cw)*.665)}
-  .tall .clip{height:min(62vh,100svh - 14vh - 142px);top:14vh;left:0;right:0;margin:0 auto;border-radius:32px}
+  .wide{--cw:min(92vw,70vh);--top:min(19vh,100svh - 480px)}
+  .wide .clip{--cw:min(92vw,70vh);top:var(--top);border-radius:12px}
+  .wide .title{bottom:auto;top:calc(var(--top) + var(--cw)*.665)}
+  .wide .info{left:24px;right:24px;bottom:auto;top:calc(var(--top) + var(--cw)*.665 + min(17vw,10vh)*1.25)}
+  .info{font-size:clamp(14.5px,2.3vw,22px)}
+  .tall .info{top:calc(3vh + min(17vw,10vh)*1.22);left:24px;right:24px;max-width:none;text-align:center}
+  .work li{grid-template-columns:1fr;align-content:center;gap:12px;min-height:28vh;padding:4vh 24px}
+  .work h3{font-size:min(14vw,10vh)}.work p{font-size:clamp(16px,2.6vw,24px)}
+  .me .pin{padding:0 24px 80px}.me p{font-size:min(7.2vw,4vh)}
+  .tall .clip{--t:calc(3vh + min(17vw,10vh)*1.22 + clamp(14.5px,2.3vw,22px)*var(--rows,6));height:min(62vh,100svh - var(--t) - 142px);top:var(--t);left:0;right:0;margin:0 auto;border-radius:32px}
   .tall .title{left:0;right:0;top:3vh;text-align:center;translate:none}
   .about{bottom:calc(100px + var(--bar));padding:0 24px;font-size:clamp(15px,2.3vw,22px)}
   .flicks .pin{gap:7px;padding:7px 7px calc(82px + var(--bar));grid-template:repeat(10,minmax(0,1fr))/repeat(6,minmax(0,1fr))}
@@ -160,6 +196,8 @@ video,.name{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .contact{align-content:start;padding-top:14vh}
   .kid{width:min(80vw,44vh);right:2vw}
 }
-@media (max-width:399px){.nav a{padding:0 8px;font-size:13.5px}.sub a{padding:0 11px}}
-@media (max-width:345px){.nav a{padding:0 6px;font-size:12.5px}}
+@media (max-width:460px){.nav a{padding:0 7px;font-size:13px}.sub a{padding:0 11px}}
+@media (max-width:375px){.tall{--rows:7.2}.nav a{padding:0 5px;font-size:12.5px}}
+@media (max-width:345px){.nav a{padding:0 4px;font-size:11.5px}}
+@media (max-height:520px) and (min-aspect-ratio:1/1) and (max-width:760px){.nav a,.sub a{padding:0 7px;font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}

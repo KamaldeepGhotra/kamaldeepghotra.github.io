@@ -4,7 +4,7 @@
    blit(x, y, w, h) paints that part of the recording where it belongs. */
 const rnd = n => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
 const CLIPS = [
-  { id: 'attune', name: 'Attune', w: 1600, h: 1000, near: .3, // album covers flip over into the app
+  { id: 'attune', name: 'Attune', about: 'Finds you new artists on Spotify, based on what you really listen to and the mood you’re in.', tech: 'Python, XGBoost, LLM agent, React, Docker', w: 1600, h: 1000, near: .3, // album covers flip over into the app
     pieces: () => Array.from({ length: 40 }, (_, i) => ({ c: i % 8, r: i >> 3, x: (i % 8 + .5) / 8, y: ((i >> 3) + .5) / 5, wait: rnd(i) * .5 + (i % 8) * .05 })),
     draw(g, p, k, t, w, h, blit) {
       const s = w / 8, i = p.c + p.r * 8, flip = Math.cos(clamp(k, 0, 1) * Math.PI);
@@ -16,7 +16,7 @@ const CLIPS = [
       g.fillStyle = f; g.beginPath(); g.roundRect(-s * .46, -s * .46, s * .92, s * .92, s * .06); g.fill();
       g.fillStyle = `hsl(${hue + 180} 90% 70%/.8)`; g.beginPath(); g.arc((rnd(i) - .5) * s * .4, (rnd(i + 5) - .5) * s * .4, s * (.1 + rnd(i + 8) * .16), 0, 7); g.fill();
     } },
-  { id: 'cheffy', name: 'Cheffy', w: 780, h: 1688, near: .22, // chopped into slices
+  { id: 'cheffy', name: 'Cheffy', about: 'Tracks your groceries and suggests meals that use them, so you don’t overspend. It started as something I needed at home.', tech: 'Python, FastAPI, React', w: 780, h: 1688, near: .22, // chopped into slices
     pieces: () => Array.from({ length: 9 }, (_, i) => ({ i, x: .5, y: (i + .5) / 9, wait: i * .07 })),
     draw(g, p, k, t, w, h, blit) {
       const s = h / 9, tilt = w * .16, y0 = p.i * s, side = p.i % 2 ? 1 : -1;
@@ -25,7 +25,7 @@ const CLIPS = [
       g.moveTo(0, p.i ? y0 + tilt / 2 : 0); g.lineTo(w, p.i ? y0 - tilt / 2 : 0); g.lineTo(w, p.i < 8 ? y0 + s - tilt / 2 + .7 : h); g.lineTo(0, p.i < 8 ? y0 + s + tilt / 2 + .7 : h);
       g.clip(); blit(0, 0, w, h);
     } },
-  { id: 'glasst', name: 'Glass Tab', w: 1600, h: 1000, near: .6, // ribbed glass that melts clear
+  { id: 'glasst', name: 'Glass Tab', about: 'A new tab page for Chrome with widgets and live wallpapers. More than 70 people use it.', tech: 'JavaScript, WebGL, GLSL', w: 1600, h: 1000, near: .6, // ribbed glass that melts clear
     pieces: () => Array.from({ length: 26 }, (_, i) => ({ i, x: (i + .5) / 26, y: .5, wait: Math.abs(i - 12.5) * .05 })),
     draw(g, p, k, t, w, h, blit, video, V) {
       const s = w / 26, a = clamp(Math.abs(k) * 1.4), x = p.i * s;
@@ -38,7 +38,7 @@ const CLIPS = [
       const f = g.createLinearGradient(x, 0, x + s, 0); f.addColorStop(0, `rgb(255 255 255/${.38 * a})`); f.addColorStop(.3, 'rgb(255 255 255/0)'); f.addColorStop(1, `rgb(0 0 0/${.42 * a})`);
       g.fillStyle = f; g.fillRect(x, 0, s + .7, h);
     } },
-  { id: 'samajh', name: 'Samajh', w: 780, h: 1696, near: .4, // a sound wave that grows into the screen
+  { id: 'samajh', name: 'Samajh', about: 'Listens to live singing and shows what each line means in English, all on your iPhone.', tech: 'Swift, SwiftUI, Core ML, Whisper', w: 780, h: 1696, near: .4, // a sound wave that grows into the screen
     pieces: () => Array.from({ length: 13 }, (_, i) => ({ i, x: (i + .5) / 13, y: .5, wait: .25 + Math.abs(i - 6) * .07 })),
     draw(g, p, k, t, w, h, blit) {
       const s = w / 13, a = clamp(k), spread = 1 + a * 1.1, wave = .06 + .5 * Math.abs(Math.sin(t * 3.1 + p.i * .8) * Math.sin(t * 1.9 - p.i * .45));
@@ -52,7 +52,7 @@ const CLIPS = [
 const projects = $('.projects');
 const panels = CLIPS.map(C => {
   const el = document.createElement('article'); el.className = `panel ${C.id} ${C.w > C.h ? 'wide' : 'tall'}`; el.id = C.id;
-  el.innerHTML = `<div class="pane">${C.id === 'glasst' ? '<canvas class="glow" width="16" height="10" aria-hidden="true"></canvas>' : ''}<h3 class="title" aria-label="${C.name}">${[...C.name].map((c, n) => `<span aria-hidden="true" style="--i:${n}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h3>
+  el.innerHTML = `<div class="pane">${C.id === 'glasst' ? '<canvas class="glow" width="16" height="10" aria-hidden="true"></canvas>' : ''}<h3 class="title" aria-label="${C.name}">${[...C.name].map((c, n) => `<span aria-hidden="true" style="--i:${n}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h3><p class="info">${C.about}<small>${C.tech}</small></p>
     <button class="clip" type="button" style="--r:${C.w / C.h}" aria-label="Recording of ${C.name}. Press to scatter it."><video data-src="media/${C.id}.mp4" data-poster="media/${C.id}.jpg" muted loop playsinline preload="auto"></video></button><canvas class="bits" aria-hidden="true"></canvas></div>`;
   projects.append(el);
   const pane = $('.pane', el), clip = $('.clip', el), v = $('video', el), cv = $('.bits', el), g = cv.getContext('2d'), glow = $('.glow', el)?.getContext('2d'), poster = new Image();

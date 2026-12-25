@@ -1,5 +1,5 @@
 // Jump anywhere: a splash of colour from the button you pressed, then you're there
-const HUE = { top: '#0c2a7a', projects: '#0b5a2c', attune: '#0b5a2c', cheffy: '#a8441a', glasst: '#4a1fa0', samajh: '#c67a10', experience: '#1746d8', flicks: '#0d6a72', contact: '#222' };
+const HUE = { top: '#0c2a7a', projects: '#0b5a2c', attune: '#0b5a2c', cheffy: '#a8441a', glasst: '#4a1fa0', samajh: '#c67a10', experience: '#1746d8', about: '#3b1a78', flicks: '#0d6a72', contact: '#222' };
 const wipe = $('.wipe'); let jumping = false;
 const land = id => { scrollTo({ top: L.go[id], behavior: 'instant' }); render(y = scrollY); };
 // after a jump, Tab continues from where you landed instead of from the menu
