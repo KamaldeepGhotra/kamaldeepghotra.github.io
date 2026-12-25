@@ -25,7 +25,7 @@ const CLIPS = [
       g.moveTo(0, p.i ? y0 + tilt / 2 : 0); g.lineTo(w, p.i ? y0 - tilt / 2 : 0); g.lineTo(w, p.i < 8 ? y0 + s - tilt / 2 + .7 : h); g.lineTo(0, p.i < 8 ? y0 + s + tilt / 2 + .7 : h);
       g.clip(); blit(0, 0, w, h);
     } },
-  { id: 'glasst', name: 'Glass Tab', about: 'A new tab page for Chrome with widgets and live wallpapers. More than 70 people use it.', tech: 'JavaScript, WebGL, GLSL', w: 1600, h: 1000, near: .6, // ribbed glass that melts clear
+  { id: 'glasst', name: 'Glass Tab', about: 'A new tab page for Chrome with widgets and live wallpapers. More than 100 people use it.', tech: 'JavaScript, WebGL, GLSL', link: ['Get it on Chrome', 'https://chromewebstore.google.com/detail/glass-tab/fhjfmkjhchflbbgklhabbgomnkadcmlp'], w: 1600, h: 1000, near: .6, // ribbed glass that melts clear
     pieces: () => Array.from({ length: 26 }, (_, i) => ({ i, x: (i + .5) / 26, y: .5, wait: Math.abs(i - 12.5) * .05 })),
     draw(g, p, k, t, w, h, blit, video, V) {
       const s = w / 26, a = clamp(Math.abs(k) * 1.4), x = p.i * s;
@@ -52,16 +52,17 @@ const CLIPS = [
 const projects = $('.projects');
 const panels = CLIPS.map(C => {
   const el = document.createElement('article'); el.className = `panel ${C.id} ${C.w > C.h ? 'wide' : 'tall'}`; el.id = C.id;
-  el.innerHTML = `<div class="pane">${C.id === 'glasst' ? '<canvas class="glow" width="16" height="10" aria-hidden="true"></canvas>' : ''}<h3 class="title" aria-label="${C.name}">${[...C.name].map((c, n) => `<span aria-hidden="true" style="--i:${n}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h3><p class="info">${C.about}<small>${C.tech}</small></p>
+  el.innerHTML = `<div class="pane">${C.id === 'glasst' ? '<canvas class="glow" width="16" height="10" aria-hidden="true"></canvas>' : ''}<h3 class="title" aria-label="${C.name}">${[...C.name].map((c, n) => `<span aria-hidden="true" style="--i:${n}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h3><p class="info">${C.about}<small>${C.tech}${C.link ? `<a class="get" href="${C.link[1]}" target="_blank" rel="noopener">${C.link[0]}</a>` : ''}</small></p>
     <button class="clip" type="button" style="--r:${C.w / C.h}" aria-label="Recording of ${C.name}. Press to scatter it."><video data-src="media/${C.id}.mp4" data-poster="media/${C.id}.jpg" muted loop playsinline preload="auto"></video></button><canvas class="bits" aria-hidden="true"></canvas></div>`;
   projects.append(el);
   const pane = $('.pane', el), clip = $('.clip', el), v = $('video', el), cv = $('.bits', el), g = cv.getContext('2d'), glow = $('.glow', el)?.getContext('2d'), poster = new Image();
   const S = document.createElement('canvas'), sg = S.getContext('2d'); // the current video frame, copied once so the pieces are cheap to cut (Safari is slow at cutting from a video)
   const P = C.pieces().map(p => ({ ...p, k: 1, v: 0, left: p.wait, kick: 0 }));
-  let on = false, seen = false, raf = 0, last = 0, t = 0, n = 0, B, ptr = null, shown = -1;
+  let on = false, seen = false, raf = 0, last = 0, t = 0, n = 0, B, ptr = null, shown = -1, hinted = false;
   const box = () => { B = { x: clip.offsetLeft, y: clip.offsetTop, w: clip.offsetWidth, h: clip.offsetHeight, r: parseFloat(getComputedStyle(clip).borderTopLeftRadius) }; const d = Math.min(1.5, devicePixelRatio); cv.width = pane.offsetWidth * d; cv.height = pane.offsetHeight * d; B.d = d; S.width = Math.min(C.w, B.w * d); S.height = Math.min(C.h, B.h * d); shown = -1; };
   const blit = (x, y, w, h) => { const X = Math.min(w + .7, B.w - x), Y = Math.min(h + .7, B.h - y); const sw = S.width, sh = S.height; g.drawImage(S, x / B.w * sw, y / B.h * sh, X / B.w * sw, Y / B.h * sh, x, y, X, Y); };
   const reset = () => { P.forEach(p => { p.k = 1; p.v = 0; p.left = p.wait; p.kick = 0; }); };
+  const ripple = (q, push, wait) => P.forEach(p => { p.push = push; p.kick = wait + Math.hypot(p.x - q.x, p.y === .5 ? 0 : p.y - q.y) * .45; });
   const tick = now => {
     raf = on ? requestAnimationFrame(tick) : 0;
     const dt = Math.min(.033, (now - last) / 1000 || 0); last = now; t += dt;
@@ -71,11 +72,12 @@ const panels = CLIPS.map(C => {
     for (const p of P) {
       let goal = seen ? 0 : 1;
       if (seen && p.left > 0) { p.left -= dt; goal = 1; }
-      if (p.kick > 0 && (p.kick -= dt) <= 0) p.v += 9; // a tap sends a ripple through the pieces
+      if (p.kick > 0 && (p.kick -= dt) <= 0) p.v += p.push; // a tap sends a ripple through the pieces
       if (ptr && goal === 0) goal = C.near * Math.max(0, 1 - Math.hypot((p.x - ptr.x) * (C.w > C.h ? 1.6 : 1), p.y === .5 ? 0 : (p.y - ptr.y) * (C.w > C.h ? 1 : 2.2)) * 3.4);
       p.v += ((goal - p.k) * 70 - p.v * 11) * dt; p.k += p.v * dt;
       if (Math.abs(p.k) > .003 || Math.abs(p.v) > .02 || p.kick > 0 || goal) busy = true;
     }
+    if (!busy && seen && !hinted && !paused) { hinted = true; busy = true; ripple({ x: .1, y: .1 }, 5, .5); } // one small ripple by itself, a hint that the clip can be played with
     clip.classList.toggle('whole', !busy);
     if (cv.hidden && !busy) return;
     if (busy && shown !== v.currentTime + (src === v)) { shown = v.currentTime + (src === v); sg.drawImage(src, 0, 0, S.width, S.height); }
@@ -93,7 +95,7 @@ const panels = CLIPS.map(C => {
     clip.onpointermove = e => { if (e.pointerType === 'mouse') ptr = at(e); };
     clip.onpointerleave = () => ptr = null;
     clip.onclick = e => { const q = e.detail ? at(e) : { x: .5, y: .5 }; // keyboard presses have no position
-      P.forEach(p => p.kick = .01 + Math.hypot(p.x - q.x, p.y === .5 ? 0 : p.y - q.y) * .45); };
+      hinted = true; ripple(q, 9, .01); };
   } else clip.classList.add('whole');
   return { el, pane, box, load() { poster.src = `media/${C.id}.jpg`; load(el); }, show(s) { if (s === seen) return; seen = s; if (s) { P.forEach(p => p.left = p.wait); rewind(v); play(v); } },
     run: { start() { if (on || still) return; on = true; reset(); last = 0; play(v); raf = requestAnimationFrame(tick); }, stop() { if (!on) return; on = false; seen = false; ptr = null; halt(v); } } };

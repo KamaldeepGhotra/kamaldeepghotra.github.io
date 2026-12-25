@@ -22,10 +22,13 @@ links.concat($('.down')).forEach(a => a.onclick = e => {
 addEventListener('popstate', () => land(L.go[location.hash.slice(1)] === undefined ? 'top' : location.hash.slice(1)));
 history.scrollRestoration = 'manual';
 addEventListener('focusin', e => { // tabbing onto something that is covered or hasn't arrived brings it into view
-  if (!L || jumping || !e.target.matches('.clip,.shot') || !e.target.matches(':focus-visible')) return;
+  if (!L || jumping || !e.target.matches('.clip,.shot,.get') || !e.target.matches(':focus-visible')) return;
   const panel = e.target.closest('.panel');
   if (panel ? !panel.classList.contains('on') : !flicks.classList.contains('in')) land(panel ? panel.id : 'flicks');
 });
 addEventListener('resize', layout);
-const first = () => { layout(true); const id = location.hash.slice(1); if (L.go[id]) land(id); };
+// refreshing, or coming back to the page, returns you to where you were
+const kept = performance.getEntriesByType('navigation')[0]?.type === 'navigate' ? null : sessionStorage.getItem('at');
+addEventListener('pagehide', () => sessionStorage.setItem('at', scrollY / H));
+const first = () => { layout(true); const id = location.hash.slice(1); if (kept !== null) { scrollTo({ top: kept * H, behavior: 'instant' }); render(y = scrollY); } else if (L.go[id]) land(id); };
 first(); document.fonts.load('800 expanded 100px "Mona Sans"').then(() => layout(true));
